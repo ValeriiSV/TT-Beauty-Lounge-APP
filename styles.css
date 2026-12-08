@@ -110,3 +110,8 @@
 @media(min-width:760px){
   .admin-nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 }
+
+#adminPush{margin:.7rem 0;padding:.8rem 1rem}
+#adminPush summary{font-weight:650;cursor:pointer;padding:.35rem 0}
+#adminPush .msg{margin:.45rem 0 .7rem}
+#adminPush button[hidden]{display:none}

@@ -3,3 +3,7 @@ verify_jwt = false
 
 [functions.handle-appointment]
 verify_jwt = true
+
+[functions.admin-review-push]
+# Requests use an authenticated admin session or a one-time database capability.
+verify_jwt = false

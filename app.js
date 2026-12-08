@@ -265,7 +265,7 @@ function render(){
   $('badge').textContent=items.filter(x=>x.status==='pending').length;
   $('reviewsBadge').textContent=reviews.filter(x=>x.status==='pending').length;
 }
-async function load(silent=false){if(!silent)$('status').textContent='Se încarcă…';const [a,r]=await Promise.all([fetch(`${API}/rest/v1/appointments?select=*&order=preferred_date.asc,preferred_time.asc`,{headers:headers()}),fetch(`${API}/rest/v1/reviews?select=*&order=created_at.desc`,{headers:headers()})]);if(!a.ok||!r.ok)throw Error('Nu am putut încărca panoul.');items=await a.json();reviews=await r.json();items=await Promise.all(items.map(async x=>({...x,hair_photo_url:await photoUrl(x.hair_photo_path)})));if(!silent)$('status').textContent='';if(!(silent&&view==='manual'))render();else{$('badge').textContent=items.filter(x=>x.status==='pending').length;$('reviewsBadge').textContent=reviews.filter(x=>x.status==='pending').length}}
+async function load(silent=false){if(!silent)$('status').textContent='Se încarcă…';const [a,r]=await Promise.all([fetch(`${API}/rest/v1/appointments?select=*&order=preferred_date.asc,preferred_time.asc`,{headers:headers()}),fetch(`${API}/rest/v1/reviews?select=*&order=created_at.desc`,{headers:headers()})]);if(!a.ok||!r.ok){const error=Error('Nu am putut încărca panoul.');error.httpStatus=a.ok?r.status:a.status;throw error;}items=await a.json();reviews=await r.json();items=await Promise.all(items.map(async x=>({...x,hair_photo_url:await photoUrl(x.hair_photo_path)})));if(!silent)$('status').textContent='';if(!(silent&&view==='manual'))render();else{$('badge').textContent=items.filter(x=>x.status==='pending').length;$('reviewsBadge').textContent=reviews.filter(x=>x.status==='pending').length}}
 async function decide(id,action,price=null){adminBusy=true;try{$('status').textContent=action==='approved'?'Se aprobă și se trimite notificarea…':'Se refuză și se trimite notificarea…';const r=await fetch(`${API}/functions/v1/handle-appointment`,{method:'POST',headers:headers(),body:JSON.stringify({booking_id:id,action,quoted_price:price})}),d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Acțiunea nu a reușit.');await load(true);$('status').textContent=d.warning||(action==='approved'?'Programarea a fost aprobată și clienta a fost notificată.':'Programarea a fost refuzată și clienta a fost notificată.')}finally{adminBusy=false}}
 async function decideReview(id,action){
 adminBusy=true;
@@ -301,7 +301,21 @@ function ensureTimeOffNav(){
   const reviews=nav.querySelector('[data-view="reviews"]');
   if(reviews)nav.insertBefore(btn,reviews);else nav.appendChild(btn);
 }
-function showAdmin(){ensureTimeOffNav();showOnly('adminApp');$('date').value=localDate();view='manual';document.querySelectorAll('.admin-nav button').forEach(x=>x.classList.toggle('active',x.dataset.view==='manual'));$('date').closest('.toolbar').style.display='none';load().catch(e=>$('status').textContent=e.message);clearInterval(adminRefreshTimer);adminRefreshTimer=setInterval(()=>{const editing=document.activeElement?.matches?.('[data-price-for],#manualPrice,#manualName,#manualPhone,#manualService,#manualHairLength,#manualDate');if(view!=='manual'&&view!=='hub'&&view!=='timeoff'&&!editing&&!adminBusy&&!document.hidden)load(true).catch(()=>{})},30000)}
+function wantsReviews(){return location.hash==='#reviews'}
+function openReviewNotification(){
+  if(!wantsReviews())return;
+  if(!token){showOnly('login');return}
+  if($('adminApp').hidden){showAdmin();return}
+  if(view!=='reviews')document.querySelector('.admin-nav [data-view="reviews"]').click();
+  load(true).catch(handleAdminLoadError);
+}
+function handleAdminLoadError(e){
+  if(wantsReviews()&&e.httpStatus===401){
+    clearInterval(adminRefreshTimer);sessionStorage.removeItem('tt_app_token');token=null;showOnly('login');
+    $('loginMsg').textContent='Sesiunea a expirat. Intră din nou ca să vezi recenziile.';
+  }else $('status').textContent=e.message;
+}
+function showAdmin(){ensureTimeOffNav();showOnly('adminApp');$('date').value=localDate();view=wantsReviews()?'reviews':'manual';document.querySelectorAll('.admin-nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===view));$('date').closest('.toolbar').style.display='none';load().catch(handleAdminLoadError);clearInterval(adminRefreshTimer);adminRefreshTimer=setInterval(()=>{const editing=document.activeElement?.matches?.('[data-price-for],#manualPrice,#manualName,#manualPhone,#manualService,#manualHairLength,#manualDate');if(view!=='manual'&&view!=='hub'&&view!=='timeoff'&&!editing&&!adminBusy&&!document.hidden)load(true).catch(()=>{})},30000)}
 async function exportSelectedDayPdf(){const date=$('date').value,rows=items.filter(x=>x.preferred_date===date&&x.status!=='rejected').sort((a,b)=>String(a.preferred_time).localeCompare(String(b.preferred_time))),button=$('downloadPdf');if(!rows.length){$('status').textContent='Nu există programări pentru ziua selectată.';return}if(!window.TTPdf){$('status').textContent='Modulul PDF nu este disponibil. Reîncarcă aplicația.';return}adminBusy=true;button.disabled=true;button.textContent='Se pregătește PDF-ul…';$('status').textContent='Se încarcă fotografiile și se creează PDF-ul…';try{await window.TTPdf.downloadDailyAppointments(date,rows);$('status').textContent='PDF-ul a fost pregătit.'}catch(error){if(error?.name==='AbortError')$('status').textContent='Salvarea PDF-ului a fost anulată.';else $('status').textContent=error?.message||'PDF-ul nu a putut fi creat.'}finally{adminBusy=false;button.disabled=false;button.textContent='Descarcă PDF cu fotografii'}}
 $('loginForm').onsubmit=async e=>{e.preventDefault();const email=$('email').value.trim().toLowerCase();if(email!==ADMIN){$('loginMsg').textContent='Acest email nu are acces.';return}const r=await fetch(`${API}/auth/v1/token?grant_type=password`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password:$('password').value})}),d=await r.json();if(!r.ok){$('loginMsg').textContent='Email sau parolă incorectă.';return}token=d.access_token;sessionStorage.setItem('tt_app_token',token);showAdmin()};document.querySelector('.admin-nav').onclick=async e=>{const b=e.target.closest('[data-view]');if(!b)return;view=b.dataset.view;document.querySelectorAll('.admin-nav button').forEach(x=>x.classList.toggle('active',x===b));$('date').closest('.toolbar').style.display=view==='calendar'?'grid':'none';if(view==='clients'){crmSelected=null;crmTab='history';try{await loadCrmClients()}catch(error){$('status').textContent=error.message}}if(view==='timeoff'){try{await loadTimeOffBlocks()}catch(error){$('status').textContent=error.message}}render()};$('date').onchange=render;$('downloadPdf').onclick=exportSelectedDayPdf;$('prev').onclick=()=>{const d=new Date($('date').value+'T12:00:00');d.setDate(d.getDate()-1);$('date').value=localDate(d);render()};$('next').onclick=()=>{const d=new Date($('date').value+'T12:00:00');d.setDate(d.getDate()+1);$('date').value=localDate(d);render()};$('content').onclick=e=>{
 const timeOffSave=e.target.closest('#timeOffSaveBtn');
@@ -359,4 +373,15 @@ $('content').onpointerdown=e=>{
   if($('manualAvailability'))$('manualAvailability').textContent=`Ora selectată: ${selected}`;
 };
 $('content').oninput=e=>{if(e.target?.id==='crmSearch'){const q=e.target.value.trim().toLowerCase();document.querySelectorAll('[data-crm-client]').forEach(card=>{const c=crmClients.find(x=>x.id===card.dataset.crmClient),hay=`${c?.full_name||''} ${c?.phone||''}`.toLowerCase();card.style.display=!q||hay.includes(q)?'':'none'})}};
-$('logout').onclick=()=>{clearInterval(adminRefreshTimer);sessionStorage.removeItem('tt_app_token');token=null;showOnly('welcome')};if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+$('logout').onclick=()=>{
+  window.TTAdminPush?.stop(token).catch(()=>{});
+  clearInterval(adminRefreshTimer);sessionStorage.removeItem('tt_app_token');token=null;
+  if(wantsReviews())history.replaceState(null,'',location.pathname+location.search);
+  $('adminPush').open=false;showOnly('welcome');
+};
+window.addEventListener('hashchange',openReviewNotification);
+if('serviceWorker'in navigator){
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='TT_OPEN_REVIEWS'&&wantsReviews())openReviewNotification()});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+}
+if(wantsReviews())openReviewNotification();
