@@ -80,25 +80,57 @@
     });
   }
 
-  function injectAdminRecovery() {
-    const form = byId('loginForm');
-    const emailInput = byId('email');
-    const message = byId('loginMsg');
-    if (!form || !emailInput || byId('adminForgotPassword')) return;
-    const button = document.createElement('button');
-    button.id = 'adminForgotPassword';
-    button.type = 'button';
-    button.className = 'ghost';
-    button.textContent = 'Am uitat parola';
-    button.style.marginTop = '10px';
-    form.querySelector('button[type="submit"], button:not([type])')?.insertAdjacentElement('afterend', button);
-    button.addEventListener('click', () => {
-      const email = emailInput.value.trim().toLowerCase();
+  function bindAdminRecovery() {
+    const panel = byId('login');
+    const turn = byId('ttAuthTurn');
+    const front = byId('ttAuthSignIn');
+    const rear = byId('ttAuthRecovery');
+    const signInEmail = byId('email');
+    const resetEmail = byId('ttAdminRecoveryEmail');
+    const resetForm = byId('ttAdminRecoveryForm');
+    const open = byId('adminForgotPassword');
+    const close = byId('ttAdminBackToSignIn');
+    const message = byId('ttAdminRecoveryMsg');
+    if (!turn || !front || !rear || !signInEmail || !resetEmail || !resetForm || !open || !close) return;
+
+    function showRecovery(active, focus = true) {
+      (active ? rear : front).inert = false;
+      (active ? rear : front).removeAttribute('aria-hidden');
+      if (focus) {
+        // Move focus to the new face immediately, without popping the mobile keyboard.
+        (active ? close : open).focus({preventScroll:true});
+      }
+      (active ? front : rear).inert = true;
+      (active ? front : rear).setAttribute('aria-hidden','true');
+      turn.classList.toggle('is-flipped',active);
+    }
+
+    open.addEventListener('click', () => {
+      if (signInEmail.value && !resetEmail.value) resetEmail.value = signInEmail.value.trim();
+      showRecovery(true);
+    });
+    close.addEventListener('click', () => showRecovery(false));
+    panel.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && turn.classList.contains('is-flipped')) showRecovery(false);
+    });
+    panel.querySelector('[data-home]')?.addEventListener('click', () => showRecovery(false,false));
+    resetForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const email = resetEmail.value.trim().toLowerCase();
       if (email !== ADMIN_EMAIL) {
-        setMessage(message, email ? 'Acest email nu are acces de administrator.' : 'Introdu emailul de administrator.');
+        setMessage(message, 'Introdu emailul de administrator.');
         return;
       }
-      sendRecovery(email, message);
+      const submit = resetForm.querySelector('button[type="submit"]');
+      if (submit.disabled) return;
+      submit.disabled = true;
+      try {
+        await sendRecovery(email, message);
+      } catch {
+        setMessage(message, 'Nu am putut trimite emailul. Încearcă din nou.');
+      } finally {
+        submit.disabled = false;
+      }
     });
   }
 
@@ -127,9 +159,9 @@
   if (isRecovery) {
     showResetPassword();
   } else {
-    injectAdminRecovery();
+    bindAdminRecovery();
     injectClientRecovery();
-    setTimeout(() => { injectAdminRecovery(); injectClientRecovery(); }, 250);
+    setTimeout(injectClientRecovery, 250);
   }
 })();
 

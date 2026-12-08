@@ -1,0 +1,77 @@
+#login.tt-orbit{
+  --orbit-ink:#30251d;--orbit-gold:#9c6c3b;--orbit-canvas:#f6eee3;
+  max-width:648px;width:100%;margin:clamp(10px,3vh,34px) auto 0;
+  padding:24px 18px 30px;position:relative;isolation:isolate;border-radius:32px;
+  border:1px solid #fff8eb;color:var(--orbit-ink);
+  background:radial-gradient(ellipse at 78% 12%,#fff9ef,transparent 44%),radial-gradient(ellipse at 15% 75%,#dac7b2,transparent 59%),var(--orbit-canvas);
+  box-shadow:0 22px 62px #110b08a1,inset 0 1px 0 #fff;
+}
+#login.tt-orbit::before,#login.tt-orbit::after{display:none}
+#login .tt-orbit-back{
+  position:absolute;left:14px;top:14px;float:none;z-index:3;display:grid;place-content:center;
+  height:42px;width:42px;padding:0;border:1px solid #9e806475;border-radius:50%;
+  background:#ffffffe0;color:var(--orbit-ink);text-shadow:none;font-size:27px;line-height:1;
+}
+#login .tt-orbit-brand{display:grid;justify-items:center;text-align:center;margin:0 auto 12px}
+#login .tt-orbit-brand img{display:block;border-radius:50%;width:54px;height:54px;object-fit:cover;box-shadow:0 5px 11px #66451f46}
+#login .tt-orbit-brand p{color:#795331;font-weight:750;letter-spacing:.22em;font-size:10px;margin:8px 0 3px}
+#login .tt-orbit-brand h1{color:var(--orbit-ink);font:500 clamp(29px,6vw,44px)/1.12 Georgia,serif;margin:0}
+#login .tt-orbit-brand>span{color:#665444;font-size:12px;margin:6px 0 0}
+#login .tt-orbit-stage{
+  position:relative;width:min(100%,432px);min-height:370px;aspect-ratio:1;margin:0 auto;
+  -webkit-perspective:1050px;perspective:1050px;
+}
+#login .tt-orbit-stage::before{
+  content:"";position:absolute;inset:3% 4% 0 1%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 76% 22%,#fff9eda8,transparent 48%),#94705069;
+  filter:blur(12px);transform:translate(-8px,12px) scale(.94);
+}
+#login .tt-orbit-turn{
+  display:grid;position:relative;width:100%;min-height:inherit;aspect-ratio:inherit;
+  -webkit-transform-style:preserve-3d;transform-style:preserve-3d;
+  transition:transform .67s cubic-bezier(.24,.74,.19,1);
+}
+#login .tt-orbit-turn.is-flipped{transform:rotateY(180deg)}
+#login .tt-orbit-face{
+  grid-area:1/1;display:grid;place-items:center;position:relative;
+  border-radius:50%;border:1px solid #fffef5ed;color:var(--orbit-ink);
+  background:radial-gradient(ellipse at 31% 20%,#fffbf4ed,transparent 56%),
+    linear-gradient(133deg,#fff9f1db 3%,#f7ebdcf0 60%,#e5cbb0d9 100%);
+  box-shadow:inset 0 2px 0 #fff9,inset 0 -7px 16px #a67b4530,0 9px 25px #63402133;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;transform:translateZ(.7px);
+}
+#login .tt-orbit-rear{transform:rotateY(180deg) translateZ(.7px)}
+#login .tt-orbit-face form{width:min(69%,260px);margin:0;text-align:left;min-width:0}
+#login .tt-orbit-face h2{font:600 clamp(22px,5.3vw,28px)/1.18 Georgia,serif;color:var(--orbit-ink);margin:0 0 12px;text-align:center;letter-spacing:-.02em}
+#login .tt-orbit-rear h2{margin-bottom:6px}
+#login .tt-orbit-rear form>p:not(.msg){margin:0 0 11px;color:#685240;font-size:12px;text-align:center;line-height:1.42}
+#login .tt-orbit-face label{color:#49352a;font-size:12px;font-weight:650;margin:0 0 9px;display:block}
+#login .tt-orbit-face input{
+  display:block;width:100%;min-height:44px;margin:4px 0 0;padding:8px 12px;color:var(--orbit-ink);
+  background:#fff8;border:1px solid #9b775a8c;border-radius:11px;
+  box-shadow:inset 0 1px 4px #9d79551b;font:inherit;font-size:16px;
+}
+#login .tt-orbit-face :is(button,input):focus-visible,#login .tt-orbit-back:focus-visible{outline:2px solid #855026;outline-offset:3px}
+#login .tt-orbit-submit{
+  width:100%;min-height:44px;padding:8px 6px;margin:5px 0 0;display:block;
+  color:#fff8ea;font-size:14px;border:1px solid #644b37;border-radius:11px;
+  background:linear-gradient(135deg,#493429,#27201b);box-shadow:0 4px 10px #432b214a;
+}
+#login .tt-orbit-submit:disabled{opacity:.72;cursor:wait}
+#login .tt-orbit-switch{
+  display:block;min-height:44px;width:100%;margin:1px 0 0;padding:4px 0;
+  border:0;background:transparent;box-shadow:none;color:#664627;font-size:12px;line-height:1.15;text-decoration:underline;text-underline-offset:3px;
+}
+#login .tt-orbit-switch span{display:inline-block;margin:0 2px;font-size:15px}
+#login .tt-orbit-message{min-height:0;text-align:center;margin:1px 0 0;color:#743b2b;font-size:11px;line-height:1.26}
+#login .tt-orbit-message:empty{display:none}
+@media(max-width:450px){
+  #login.tt-orbit{padding:19px 7px 23px;border-radius:24px}
+  #login .tt-orbit-stage{min-height:342px}
+  #login .tt-orbit-face form{width:74%}
+}
+@media(prefers-reduced-motion:reduce){
+  #login .tt-orbit-turn{transition:none;transform:none!important}
+  #login .tt-orbit-face{transform:none}
+  #login .tt-orbit-face[aria-hidden="true"]{visibility:hidden}
+}
