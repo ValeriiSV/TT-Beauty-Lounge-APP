@@ -1,0 +1,93 @@
+/* Account-only salon glass. Auth, guest website and administrator are unchanged. */
+#account #clientAuth[hidden], #account #signupIdentity[hidden]{display:none!important}
+#account:has(#clientAuth:not([hidden])){max-width:520px;margin-inline:auto}
+body:has(#account:not([hidden]) #clientAuth:not([hidden])) #wowEntry{display:none}
+#account #clientAuth{
+  position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;
+  width:100%;max-width:460px;margin:18px auto 30px;padding:clamp(17px,5vw,34px);
+  border:1px solid #f1d6ac69;border-top-color:#fff0d4a6;border-radius:30px;
+  color:#fff5e7;background:
+    radial-gradient(ellipse at 4% 8%,#8d5e37a6,transparent 53%),
+    radial-gradient(ellipse at 99% 68%,#73445d96,transparent 55%),
+    linear-gradient(154deg,#3e2a24,#201819 61%,#3b2727);
+  box-shadow:0 18px 44px #170d0c75,inset 0 1px 0 #fff3dc73,inset 0 -1px 0 #ffe2be4a;
+  color-scheme:dark;
+}
+#account #clientAuth::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:linear-gradient(131deg,transparent 10%,#ffecd51e 24%,transparent 42%),
+    radial-gradient(ellipse at 15% 0%,#ffe7b571,transparent 50%),
+    radial-gradient(ellipse at 93% 100%,#ecc9dd39,transparent 51%);
+}
+#account .tt-client-glass-brand{
+  display:flex;align-items:center;gap:12px;margin:0 0 13px;
+  color:#ffe0ab;font-size:10px;font-weight:750;letter-spacing:.2em;
+}
+#account .tt-client-glass-brand img{
+  flex:none;width:48px;height:48px;object-fit:cover;border-radius:50%;
+  box-shadow:0 0 0 1px #f5d393,0 7px 18px #0e0808a8;
+}
+#account #clientAuth h2{
+  color:#fff6e9;font:500 clamp(28px,7vw,42px)/1.07 Georgia,serif;
+  margin:0 0 7px;text-shadow:0 2px 12px #21110d94;
+}
+#account #clientAuth .tt-client-glass-lead{margin:0 0 17px;color:#f2dbcb;font-size:14px;line-height:1.4}
+#account #clientAuth .auth-tabs{
+  position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0;margin:0 0 11px;padding:4px;border-radius:17px;
+  border:1px solid #fff0de42;background:#1f15188f;
+  box-shadow:inset 0 2px 5px #100a0b84;
+}
+#account #clientAuth .auth-tabs::before{
+  content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);
+  z-index:-1;border-radius:13px;background:linear-gradient(144deg,#efd4ae52,#a3694d4d);
+  border:1px solid #f5d7aa70;box-shadow:inset 0 1px #fff1db73,0 4px 10px #110a0b73;
+  box-sizing:border-box;transition:transform .4s cubic-bezier(.21,.84,.24,1);
+}
+#account #clientAuth[data-mode=signup] .auth-tabs::before{transform:translateX(100%)}
+#account #clientAuth .auth-tabs button{
+  margin:0;padding:7px 6px;min-height:44px;width:100%;border:0;border-radius:13px;
+  background:none;color:#e8d3c9;box-shadow:none;font-size:13px;line-height:1.2;
+}
+#account #clientAuth .auth-tabs button.active{color:#fff2d9;background:none;box-shadow:none}
+#account #clientAuthForm{
+  padding:clamp(12px,4vw,21px);border:1px solid #ffe8cc5e;border-top-color:#fff4dc92;
+  border-radius:22px;background:linear-gradient(153deg,#ffe4c735,#f6d7da10 53%,#2719218e),#38282a;
+  box-shadow:0 8px 24px #180e104c,inset 1px 1px #fff3db40,inset -1px -1px #ffd4c928;
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  #account #clientAuthForm{background:linear-gradient(153deg,#ffe4c72c,#f6d7da14 53%,#27192162),#38282a48;-webkit-backdrop-filter:blur(14px) saturate(145%);backdrop-filter:blur(14px) saturate(145%)}
+}
+#account #clientAuthForm label{
+  display:block;margin:0 0 11px;color:#fff0df;font-size:13px;font-weight:650;line-height:1.35;
+}
+#account #clientAuthForm input{
+  box-sizing:border-box;display:block;width:100%;min-height:46px;margin:4px 0 0;
+  padding:9px 13px;border-radius:13px;color:#fff6e9;font-size:16px;caret-color:#ffd99e;
+  background:linear-gradient(151deg,#f5dfd01e,#22161a40),#22171bc4;
+  border:1px solid #ffead052;box-shadow:inset 0 2px 5px #11090c73,0 1px #fff3df1f;
+}
+#account #clientAuthForm input:focus{outline:2px solid #ffdfa3;outline-offset:2px}
+#account #clientAuth button:focus-visible{outline:2px solid #ffe1a8;outline-offset:2px}
+#account #clientAuth #accountSubmit{
+  margin:2px 0 0;min-height:48px;cursor:pointer;border-radius:14px;color:#281910;
+  border:1px solid #fff0ce;background:radial-gradient(ellipse at 24% 0%,#fff8e8,transparent 68%),linear-gradient(153deg,#f7d9a5,#dab178 72%,#c79964);
+  box-shadow:0 7px 16px #170d0e84,inset 0 2px #ffffffa3;
+  transition:transform .18s ease;
+}
+#account #clientAuth #accountSubmit:active{transform:scale(.985)}
+#account #clientAuth #accountMsg{margin:9px 0 0;color:#fff1da;overflow-wrap:anywhere}
+#account #clientAuth #accountMsg:empty{display:none}
+#account #clientAuth #signupIdentity:not([hidden]){animation:tt-client-fields-in .34s cubic-bezier(.21,.84,.24,1) both;transform-origin:top}
+@keyframes tt-client-fields-in{from{opacity:0;transform:perspective(500px) rotateX(-12deg) translateY(-5px)}to{opacity:1;transform:none}}
+@media(max-width:380px){#account #clientAuth{margin-top:13px;border-radius:24px}#account #clientAuthForm{border-radius:18px}}
+@media(prefers-reduced-motion:reduce){
+  #account #clientAuth .auth-tabs::before,#account #clientAuth #accountSubmit{transition:none}
+  #account #clientAuth #signupIdentity:not([hidden]){animation:none}
+}
+#account:has(#clientAuth:not([hidden])) header small{visibility:hidden}
+#account #clientAuth #clientForgotPassword{
+  width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:12px;
+  color:#ffe7c6;background:transparent;box-shadow:none;font-size:13px;text-decoration:underline;
+  text-underline-offset:4px;text-decoration-color:#ffe0b68c;
+}
