@@ -1,0 +1,6 @@
+.tt-date-field{position:relative;display:block;min-width:0;color:inherit}
+.tt-date-field>input{display:block;width:100%;min-width:0;box-sizing:border-box;padding-right:46px;font-size:16px}
+.tt-date-picker{display:grid;place-items:center;position:absolute;inset-block:0;right:0;width:44px;border-radius:10px}
+.tt-date-picker:focus-within{outline:2px solid currentColor;outline-offset:-4px}
+.tt-date-picker>input[type=date]{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+.tt-date-picker>input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;padding:0;cursor:pointer}

@@ -91,8 +91,12 @@ function formatDuration(n: number, lang: Lang = "ro") {
   const h = Math.floor(n / 60), m = n % 60;
   return lang === "ru" ? `${h} ч${m ? ` ${m} мин` : ""}` : `${h} h${m ? ` ${m} min` : ""}`;
 }
-function dateLabel(value: string, lang: Lang) {
-  return new Intl.DateTimeFormat(lang === "ru" ? "ru-RU" : "ro-RO", { timeZone: "Europe/Chisinau", weekday: "short", day: "2-digit", month: "short" }).format(new Date(`${value}T12:00:00+03:00`));
+function parseBookingDate(value: string) {
+  const match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(value.trim());
+  if (!match || match[3] === "0000") return "";
+  const iso = match.slice(1).reverse().join("-");
+  const date = new Date(`${iso}T12:00:00Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === iso ? iso : "";
 }
 function dateRo(value: string) { const [y, m, d] = value.split("-"); return `${d}.${m}.${y}`; }
 function todayMd() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Chisinau", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
@@ -191,7 +195,7 @@ function dateKeyboard(lang: Lang) {
     dates.push(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Chisinau", year: "numeric", month: "2-digit", day: "2-digit" }).format(d));
   }
   const rows = [] as Array<Array<Record<string, string>>>;
-  for (let i = 0; i < dates.length; i += 2) rows.push(dates.slice(i, i + 2).map(date => ({ text: dateLabel(date, lang), callback_data: `c:date:${date}` })));
+  for (let i = 0; i < dates.length; i += 2) rows.push(dates.slice(i, i + 2).map(date => ({ text: dateRo(date), callback_data: `c:date:${date}` })));
   rows.push([{ text: copy[lang].backMenu, callback_data: "c:menu" }]);
   return { inline_keyboard: rows };
 }
@@ -377,7 +381,10 @@ async function adminFuturePicker(chatId: number, mode: "edit" | "cancel") {
 }
 async function adminSlots(chatId: number, date: string, service: string, prefix: string) {
   const rows = await availableSlots(date, service);
-  if (!rows.length) { await sendMessage(chatId, "Nu există ore libere. Trimite altă dată YYYY-MM-DD."); return; }
+  if (!rows.length) {
+    const draft = await getDraft(chatId);
+    if (draft) await saveDraft(chatId, prefix === "etime" ? "edit_date" : "date", draft.data);
+    await sendMessage(chatId, "Nu există ore libere. Trimite altă dată ZZ.LL.AAAA."); return; }
   const kb = [] as Array<Array<Record<string, string>>>;
   for (let i = 0; i < rows.length; i += 3) kb.push(rows.slice(i, i + 3).map(s => ({ text: s.label, callback_data: `${prefix}:${String(s.slot_time).slice(0, 5)}` })));
   kb.push([{ text: "❌ Renunță", callback_data: "flow:cancel" }]);
@@ -389,10 +396,10 @@ async function adminTextFlow(chatId: number, text: string) {
   const data = draft.data || {};
   if (draft.step === "name") { await saveDraft(chatId, "phone", { ...data, name: text }); await sendMessage(chatId, "Introdu telefonul:"); return; }
   if (draft.step === "phone") { if (!validPhone(text)) { await sendMessage(chatId, "Introdu un telefon valid."); return; } await saveDraft(chatId, "category", { ...data, phone: text }); await sendMessage(chatId, "Alege categoria:", adminCategories); return; }
-  if (draft.step === "price") { const p = Number(text.replace(",", ".").replace(/[^0-9.]/g, "")); if (!p) { await sendMessage(chatId, "Introdu un preț valid."); return; } await saveDraft(chatId, "date", { ...data, quoted_price: String(p) }); await sendMessage(chatId, "Trimite data YYYY-MM-DD:"); return; }
-  if (draft.step === "date") { if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) { await sendMessage(chatId, "Format invalid. Folosește YYYY-MM-DD."); return; } await saveDraft(chatId, "time", { ...data, preferred_date: text }); await adminSlots(chatId, text, data.service, "time"); return; }
-  if (draft.step === "calendar") { if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) { await sendMessage(chatId, "Format invalid. Folosește YYYY-MM-DD."); return; } await deleteDraft(chatId); await showAdminDay(chatId, `📅 Programări ${dateRo(text)}`, await listAdminAppointments(text, false)); return; }
-  if (draft.step === "edit_date") { if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) { await sendMessage(chatId, "Format invalid. Folosește YYYY-MM-DD."); return; } const rows = await listAdminAppointments(null, true), a = rows.find((q: Record<string, unknown>) => q.id === data.appointment_id); if (!a) { await deleteDraft(chatId); await showAdminMenu(chatId, "Programarea nu mai există."); return; } await saveDraft(chatId, "edit_time", { ...data, new_date: text, service: String(a.service) }); await adminSlots(chatId, text, String(a.service), "etime"); }
+  if (draft.step === "price") { const p = Number(text.replace(",", ".").replace(/[^0-9.]/g, "")); if (!p) { await sendMessage(chatId, "Introdu un preț valid."); return; } await saveDraft(chatId, "date", { ...data, quoted_price: String(p) }); await sendMessage(chatId, "Trimite data ZZ.LL.AAAA:"); return; }
+  if (draft.step === "date") { const date = parseBookingDate(text); if (!date) { await sendMessage(chatId, "Introdu o dată validă în formatul ZZ.LL.AAAA (ex.: 14.12.2026)."); return; } await saveDraft(chatId, "time", { ...data, preferred_date: date }); await adminSlots(chatId, date, data.service, "time"); return; }
+  if (draft.step === "calendar") { const date = parseBookingDate(text); if (!date) { await sendMessage(chatId, "Introdu o dată validă în formatul ZZ.LL.AAAA (ex.: 14.12.2026)."); return; } await deleteDraft(chatId); await showAdminDay(chatId, `📅 Programări ${dateRo(date)}`, await listAdminAppointments(date, false)); return; }
+  if (draft.step === "edit_date") { const date = parseBookingDate(text); if (!date) { await sendMessage(chatId, "Introdu o dată validă în formatul ZZ.LL.AAAA (ex.: 14.12.2026)."); return; } const rows = await listAdminAppointments(null, true), a = rows.find((q: Record<string, unknown>) => q.id === data.appointment_id); if (!a) { await deleteDraft(chatId); await showAdminMenu(chatId, "Programarea nu mai există."); return; } await saveDraft(chatId, "edit_time", { ...data, new_date: date, service: String(a.service) }); await adminSlots(chatId, date, String(a.service), "etime"); }
 }
 async function adminDecision(chatId: number, callbackId: string, callback: string) {
   const [, action, appointmentId] = callback.split(":");
@@ -417,7 +424,7 @@ async function adminCallbackFlow(chatId: number, callbackId: string, callback: s
   if (callback === "menu:home" || callback === "flow:cancel") { await deleteDraft(chatId); await showAdminMenu(chatId); return; }
   if (callback === "menu:new") return adminNewBooking(chatId);
   if (callback === "menu:today") { await deleteDraft(chatId); await showAdminDay(chatId, "📋 Programările de azi", await listAdminAppointments(todayMd(), false)); return; }
-  if (callback === "menu:calendar") { await deleteDraft(chatId); await saveDraft(chatId, "calendar", {}); await sendMessage(chatId, "📅 Trimite data YYYY-MM-DD:"); return; }
+  if (callback === "menu:calendar") { await deleteDraft(chatId); await saveDraft(chatId, "calendar", {}); await sendMessage(chatId, "📅 Trimite data ZZ.LL.AAAA:"); return; }
   if (callback === "menu:edit") { await deleteDraft(chatId); await adminFuturePicker(chatId, "edit"); return; }
   if (callback === "menu:cancel") { await deleteDraft(chatId); await adminFuturePicker(chatId, "cancel"); return; }
   if (callback === "back:cats") { const d = await getDraft(chatId); await saveDraft(chatId, "category", d?.data || {}); await sendMessage(chatId, "Alege categoria:", adminCategories); return; }
@@ -426,7 +433,7 @@ async function adminCallbackFlow(chatId: number, callbackId: string, callback: s
   if (callback.startsWith("hair:")) { const d = await getDraft(chatId); await saveDraft(chatId, "price", { ...(d?.data || {}), hair_length: callback.slice(5) }); await sendMessage(chatId, "Introdu prețul stabilit, MDL:"); return; }
   if (callback.startsWith("time:")) { const d = await getDraft(chatId), time = callback.slice(5), data = d?.data || {}; await saveDraft(chatId, "confirm", { ...data, preferred_time: time }); await sendMessage(chatId, `Confirmă:\n\n👤 ${data.name}\n📞 ${data.phone}\n💇 ${data.service}\n📏 ${data.hair_length}\n💰 ${data.quoted_price} MDL\n📅 ${dateRo(data.preferred_date)} · ${time}`, adminConfirmKeyboard); return; }
   if (callback === "book:confirm") { const d = await getDraft(chatId), data = d?.data || {}; try { await rpc("admin_create_phone_appointment", { p_name: data.name, p_phone: data.phone, p_service: data.service, p_date: data.preferred_date, p_time: data.preferred_time, p_hair_length: data.hair_length, p_quoted_price: Number(data.quoted_price) }); await deleteDraft(chatId); await showAdminMenu(chatId, "✅ Programarea a fost adăugată."); } catch (e) { await showAdminMenu(chatId, `Nu am putut crea: ${String((e as Error).message)}`); } return; }
-  if (callback.startsWith("edit:")) { await deleteDraft(chatId); await saveDraft(chatId, "edit_date", { appointment_id: callback.slice(5) }); await sendMessage(chatId, "Trimite noua dată YYYY-MM-DD:"); return; }
+  if (callback.startsWith("edit:")) { await deleteDraft(chatId); await saveDraft(chatId, "edit_date", { appointment_id: callback.slice(5) }); await sendMessage(chatId, "Trimite noua dată ZZ.LL.AAAA:"); return; }
   if (callback.startsWith("etime:")) { const d = await getDraft(chatId), data = d?.data || {}, time = callback.slice(6); try { await rpc("telegram_admin_reschedule_appointment", { p_id: data.appointment_id, p_date: data.new_date, p_time: time }); await deleteDraft(chatId); await showAdminMenu(chatId, `✅ Mutată pe ${dateRo(data.new_date)} la ${time}.`); } catch (e) { await showAdminMenu(chatId, `Nu am putut modifica: ${String((e as Error).message)}`); } return; }
   if (callback.startsWith("cancel:")) { try { await rpc("telegram_admin_cancel_appointment", { p_id: callback.slice(7) }); await showAdminMenu(chatId, "🗑 Programarea a fost anulată."); } catch (e) { await showAdminMenu(chatId, `Nu am putut anula: ${String((e as Error).message)}`); } }
 }

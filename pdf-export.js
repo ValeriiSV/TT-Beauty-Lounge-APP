@@ -151,9 +151,7 @@
     const pages = [];
     const perPage = 3;
     const totalPages = Math.ceil(appointments.length / perPage);
-    const formattedDate = new Date(`${date}T12:00:00`).toLocaleDateString('ro-RO', {
-      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-    });
+    const formattedDate = ttBookingDate.format(date);
 
     for (let pageIndex = 0; pageIndex < totalPages; pageIndex += 1) {
       const canvas = document.createElement('canvas');
@@ -317,7 +315,7 @@
     if (!appointments.length) throw new Error('Nu există programări pentru ziua selectată.');
     const pageImages = await renderPages(date, appointments);
     const pdf = buildPdf(pageImages);
-    await savePdf(pdf, `programari-TT-Beauty-${date}.pdf`);
+    await savePdf(pdf, `programari-TT-Beauty-${ttBookingDate.format(date)}.pdf`);
   }
 
   window.TTPdf = { downloadDailyAppointments };
