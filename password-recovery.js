@@ -175,7 +175,7 @@
   }
   if (!document.querySelector('script[src*="wow-suite.js"]')) {
     const script = document.createElement('script');
-    script.src = 'wow-suite.js?v=2';
+    script.src = 'wow-suite.js?v=3';
     script.defer = true;
     document.body.appendChild(script);
   }
