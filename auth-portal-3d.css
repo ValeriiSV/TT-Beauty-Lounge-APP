@@ -1,0 +1,75 @@
+/* TT Beauty — Lumière: dimensional gold medallion and smoky glass portal. */
+.tt-portal-medallion{width:clamp(130px,36vw,190px);aspect-ratio:1;display:grid;place-items:center;position:relative;isolation:isolate;perspective:760px;margin:0 auto 12px;flex:none}
+.tt-portal-medallion:before,.tt-portal-medallion:after{content:"";pointer-events:none;position:absolute;inset:0;border:1px solid #f5d59685;border-radius:50%;box-shadow:0 0 18px #e7b77938,inset 0 0 16px #f8d59a31;transform:rotateX(55deg) rotateZ(-22deg);animation:tt-ring-a 11s ease-in-out infinite alternate}
+.tt-portal-medallion:after{inset:4% -4%;border-color:#eccda969;transform:rotateY(48deg) rotateZ(28deg);animation:tt-ring-b 13s ease-in-out infinite alternate}
+.tt-portal-film{position:relative;isolation:isolate;width:76%;aspect-ratio:1;border-radius:50%;transform-style:preserve-3d;background:linear-gradient(145deg,#fff3c4,#ac7941 35%,#f9d694 57%,#7b4c29 86%);box-shadow:0 15px 32px #000a,0 0 35px #eeb56a39;animation:tt-medallion 7s ease-in-out infinite}
+.tt-portal-film:before{content:"";position:absolute;inset:0;background:linear-gradient(130deg,#c79655,#71401e 60%,#f0c280);border-radius:50%;transform:translateZ(-8px);box-shadow:0 2px #684021,0 4px #9a6a35,0 7px #583619,0 11px 15px #000a}
+.tt-portal-film:after{content:"";position:absolute;inset:2px;border-radius:50%;pointer-events:none;transform:translateZ(2px);background:linear-gradient(116deg,transparent 16%,#ffe0b220 35%,transparent 57%);box-shadow:inset 0 1px 2px #fff5ca99,inset 0 -2px 3px #2a140cb3}
+.tt-portal-film img{position:absolute!important;inset:3px;width:calc(100% - 6px)!important;height:calc(100% - 6px)!important;object-fit:cover;border-radius:50%;transform:translateZ(1px);box-shadow:none!important;animation:none!important}
+@keyframes tt-ring-a{to{transform:rotateX(75deg) rotateZ(45deg)}}
+@keyframes tt-ring-b{to{transform:rotateY(-40deg) rotateZ(-28deg)}}
+@keyframes tt-medallion{0%,100%{transform:translateY(0) rotateX(7deg) rotateY(-15deg)}50%{transform:translateY(-8px) rotateX(-7deg) rotateY(15deg)}}
+@keyframes tt-login-arrive{from{opacity:0;transform:perspective(1400px) translateY(24px) rotateX(-7deg) scale(.965)}to{opacity:1;transform:none}}
+@keyframes tt-login-right{from{opacity:.3;transform:perspective(1200px) rotateY(-20deg) translateX(-9px) rotateX(-3deg)}to{opacity:1;transform:none}}
+@keyframes tt-login-left{from{opacity:.3;transform:perspective(1200px) rotateY(20deg) translateX(9px) rotateX(-3deg)}to{opacity:1;transform:none}}
+@keyframes tt-login-lights{0%,100%{background-position:0% 0%,100% 100%}50%{background-position:100% 100%,0% 0%}}
+#login.tt-orbit,#account #clientAuth,#passwordRecoveryOverlay .tt-reset-card{position:relative;isolation:isolate;color:#fbf3e9;color-scheme:dark;background:radial-gradient(ellipse at 9% 12%,#a372473f 0%,transparent 58%),radial-gradient(ellipse at 94% 87%,#7b536743,transparent 53%),linear-gradient(154deg,#2e2324,#151116 60%,#20181c)!important;background-size:175% 175%,170% 170%,100% 100%!important;border:1px solid #eed3a750!important;border-top-color:#f7dab294!important;border-radius:31px;box-shadow:0 26px 70px #0009,inset 0 1px #ffe9c346,inset 0 -1px #e2b77d29!important;animation:tt-login-arrive .7s cubic-bezier(.17,.73,.22,1) backwards,tt-login-lights 17s ease-in-out infinite;margin-top:18px}
+#login.tt-orbit:after,#account #clientAuth:after{display:block!important;content:"";position:absolute;inset:7px;z-index:-1;pointer-events:none;border:1px solid #f7d39c25;border-radius:25px}
+#login.tt-orbit{max-width:840px;padding:28px 18px 23px;width:100%}
+#login .tt-orbit-brand{display:flex;flex-direction:column;text-align:center;align-items:center;justify-content:center;padding:0;margin:0 auto 20px;gap:3px;width:100%;position:relative;z-index:1}
+#login .tt-orbit-brand p,#account #clientAuth .tt-client-glass-brand>span{color:#e7c88d;font-size:10px;letter-spacing:.25em;font-weight:750;margin:4px 0}
+#login .tt-orbit-brand h1,#account #clientAuth h2,#passwordRecoveryOverlay h2{font:500 clamp(29px,6.6vw,44px)/1.06 Georgia,serif!important;letter-spacing:-.035em;color:#fff1de!important;margin:3px 0 6px;text-shadow:0 4px 22px #0006}
+#login .tt-orbit-brand>span,#account #clientAuth .tt-client-glass-lead{color:#e0cbbb!important;font-size:13px;line-height:1.55;text-align:center;margin:5px 0 0}
+#login .tt-orbit-back{inset:14px auto auto 14px!important;height:44px;width:44px;color:#ffe5bc;background:linear-gradient(140deg,#ffffff13,#ffffff03);border-color:#eacb995c}
+#login .tt-orbit-stage{width:100%;max-width:380px;min-height:0;aspect-ratio:auto;perspective:1250px;isolation:auto}
+#login .tt-orbit-stage:before{inset:9px -4px -9px;opacity:.8;background:linear-gradient(140deg,#9870449c,#21171c 48%,#60504795);filter:blur(12px);border-radius:28px;transform:none;z-index:-1}
+#login .tt-orbit-turn{min-height:340px;aspect-ratio:auto;transition:transform .85s cubic-bezier(.16,.8,.21,1)}
+#login.tt-orbit .tt-orbit-face,#account #clientAuthForm,#passwordRecoveryOverlay .tt-reset-card{background:radial-gradient(ellipse at 12% 0%,#d2a77d28,transparent 58%),linear-gradient(148deg,#403136dc,#1b141acb 65%,#3c2930c9)!important;border:1px solid #f6d6ae62;border-top-color:#ffe9c4b0;box-shadow:inset 0 1px #fff1d74d,inset 0 -1px #ffe2ab33,0 12px 26px #0008!important;border-radius:25px}
+#login.tt-orbit .tt-orbit-face{padding:22px 18px;min-width:0;position:relative}
+#login.tt-orbit .tt-orbit-face:before,#account #clientAuthForm:before{content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;background:linear-gradient(132deg,#fff4de16,transparent 30% 68%,#fce4bd19);box-shadow:inset 0 1px #fff5dc4a}
+#login .tt-orbit-face form{width:100%;max-width:330px;position:relative;scroll-margin-top:14px}
+#login .tt-orbit-face h2{font:500 clamp(24px,6vw,30px)/1.14 Georgia,serif;color:#fff2df;margin:0 0 17px}
+#login .tt-orbit-face label,#account #clientAuthForm label,#passwordRecoveryOverlay label{color:#f2dfca;letter-spacing:.015em;font-weight:650;font-size:13px}
+#login.tt-orbit .tt-orbit-face input,#account #clientAuthForm input,#passwordRecoveryOverlay input{color:#fff3da!important;background:linear-gradient(152deg,#0d0a0e81,#20161ca6)!important;border:1px solid #efd1a944!important;border-top-color:#f3d5b377!important;border-radius:14px!important;padding:11px 13px!important;min-height:48px;font-size:16px!important;box-shadow:inset 0 2px 6px #0007,0 1px #fff0d417!important;caret-color:#ffedc3}
+#login .tt-orbit-face input:focus,#account #clientAuthForm input:focus,#passwordRecoveryOverlay input:focus{outline:2px solid #f4d39a;outline-offset:2px}
+#login .tt-orbit-submit,#account #clientAuth #accountSubmit,#passwordRecoveryOverlay button[type=submit]{min-height:49px!important;border-radius:15px!important;position:relative;overflow:hidden;background:linear-gradient(145deg,#fff4d5,#e7c88d 48%,#ae7b42)!important;color:#251a11!important;border:1px solid #fff0cf!important;box-shadow:inset 0 1px #fffaf0,inset 0 -1px #87542644,0 9px 20px #140b09a1!important}
+#login .tt-orbit-submit:after,#account #clientAuth #accountSubmit:after{content:"";position:absolute;inset:-80% -60%;pointer-events:none;background:linear-gradient(108deg,transparent 40%,#fff9e46e 50%,transparent 60%);transform:translateX(-50%);animation:tt-login-shine 6s ease-in-out infinite}
+@keyframes tt-login-shine{0%,58%{transform:translateX(-90%)}84%,100%{transform:translateX(90%)}}
+#login .tt-orbit-switch,#account #clientAuth #clientForgotPassword{color:#f8dfb9;margin-top:10px}
+#account:has(#clientAuth:not([hidden])){max-width:850px;margin-inline:auto}
+#account #clientAuth{max-width:830px;padding:24px 18px;overflow:visible;perspective:1250px}
+#account #clientAuth .tt-client-glass-brand{display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 0 8px;gap:3px;position:relative;z-index:1}
+#account #clientAuth .tt-client-glass-brand img{flex:none}
+#account #clientAuth h2{text-align:center}
+#account #clientAuth .tt-client-glass-lead{margin:3px 0 19px}
+#account #clientAuth .auth-tabs{border-color:#f3d8ae4a;border-radius:17px;background:#130e13a6;margin-bottom:10px}
+#account #clientAuth .auth-tabs:before{background:linear-gradient(145deg,#ecc89155,#b17c4333);border-color:#efd19a7d;box-shadow:inset 0 1px #fff0cf6c,0 5px 12px #0008;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+#account #clientAuth .auth-tabs button{min-height:45px;color:#e5d1c4}
+#account #clientAuth .auth-tabs button.active{color:#fff1d7}
+#account #clientAuthForm{padding:18px;position:relative;transform-origin:50% 5%;animation:tt-login-arrive .6s cubic-bezier(.2,.7,.2,1) backwards}
+#account #clientAuth[data-mode="signup"] #clientAuthForm{animation:tt-login-right .6s cubic-bezier(.17,.73,.22,1) both}
+#account #clientAuth[data-mode="login"] #clientAuthForm{animation:tt-login-left .6s cubic-bezier(.17,.73,.22,1) both}
+#account #clientAuth #signupIdentity:not([hidden]){animation:tt-login-arrive .5s cubic-bezier(.17,.73,.22,1) backwards}
+#passwordRecoveryOverlay{position:fixed;inset:0;display:flex;align-items:safe center;justify-content:center;overflow-y:auto;padding:max(18px,env(safe-area-inset-top)) 12px max(18px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 8% 20%,#7c573f70,transparent 65%),radial-gradient(ellipse at 93% 65%,#5e394856,transparent 55%),#110e13!important}
+#passwordRecoveryOverlay .tt-reset-card{width:min(100%,440px);padding:23px;margin:auto}
+#passwordRecoveryOverlay h2,#passwordRecoveryOverlay .tt-reset-lead{text-align:center}
+#passwordRecoveryOverlay .tt-reset-lead{color:#e2cbb5;line-height:1.45}
+#passwordRecoveryOverlay .tt-reset-form{margin-top:18px}
+@media(min-width:720px){
+#login.tt-orbit{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;align-items:center;padding:46px 34px}
+#login .tt-orbit-brand{margin:0;min-width:0;padding-inline:8px}
+#login .tt-orbit-stage{max-width:400px;margin-inline:auto}
+#login .tt-orbit-turn{min-height:380px}
+#account #clientAuth{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);grid-template-rows:auto auto auto 1fr;gap:12px 28px;padding:40px 32px}
+#account #clientAuth .tt-client-glass-brand{grid-column:1;grid-row:1;margin:auto;align-self:end}
+#account #clientAuth h2{grid-column:1;grid-row:2;align-self:start;margin:0}
+#account #clientAuth .tt-client-glass-lead{grid-column:1;grid-row:3;margin:0;align-self:start}
+#account #clientAuth .auth-tabs{grid-column:2;grid-row:1;margin:0;align-self:start}
+#account #clientAuthForm{grid-column:2;grid-row:2/5;min-width:0}
+}
+@media(max-width:400px){#login.tt-orbit,#account #clientAuth{padding:16px 10px 14px;border-radius:25px;margin-top:10px}#account #clientAuthForm,#login.tt-orbit .tt-orbit-face{padding:15px 12px;border-radius:20px}.tt-portal-medallion{width:132px;margin-bottom:4px}#login .tt-orbit-brand{margin-bottom:13px}#login .tt-orbit-turn{min-height:324px}}
+@media(max-height:560px){.tt-portal-medallion{width:115px}#login.tt-orbit,#account #clientAuth{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){#login.tt-orbit,#account #clientAuth,#passwordRecoveryOverlay .tt-reset-card,#account #clientAuthForm,.tt-portal-film,.tt-portal-medallion:before,.tt-portal-medallion:after,#login .tt-orbit-submit:after,#account #clientAuth #accountSubmit:after{animation:none!important}#login .tt-orbit-turn{transition:none!important;transform:none!important}#login .tt-orbit-face{transform:none!important}#login .tt-orbit-face[aria-hidden="true"]{visibility:hidden}}
+@media(prefers-reduced-transparency:reduce){#login.tt-orbit .tt-orbit-face,#account #clientAuthForm,#passwordRecoveryOverlay .tt-reset-card{background:#2e2327!important}}
+
+#account #clientAuth::before{border-radius:inherit}

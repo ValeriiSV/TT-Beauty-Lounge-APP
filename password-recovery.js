@@ -35,13 +35,13 @@
   function showResetPassword() {
     const overlay = document.createElement('div');
     overlay.id = 'passwordRecoveryOverlay';
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#211915;display:flex;align-items:center;justify-content:center;padding:20px;';
+    overlay.style.zIndex = '99999';
     overlay.innerHTML = `
-      <div style="width:min(440px,100%);background:#fff;border-radius:22px;padding:28px;box-shadow:0 20px 70px rgba(0,0,0,.35);font-family:inherit;color:#211915">
-        <div style="font-size:38px;font-weight:700;margin-bottom:8px">TT</div>
-        <h2 style="margin:0 0 8px">Setează parola nouă</h2>
-        <p style="margin:0 0 20px;opacity:.72">Introdu parola nouă pentru contul tău TT Beauty Lounge.</p>
-        <form id="passwordRecoveryForm">
+      <div class="tt-reset-card" role="dialog" aria-modal="true" aria-labelledby="ttResetTitle">
+        <div class="tt-portal-medallion" aria-hidden="true"><div class="tt-portal-film"><img src="tt-beauty-logo.webp?v=4" alt="" width="80" height="80"></div></div>
+        <h2 id="ttResetTitle">Setează parola nouă</h2>
+        <p class="tt-reset-lead">Introdu parola nouă pentru contul tău TT Beauty Lounge.</p>
+        <form id="passwordRecoveryForm" class="tt-reset-form">
           <label style="display:block;margin-bottom:12px">Parolă nouă
             <input id="newRecoveryPassword" type="password" minlength="6" required autocomplete="new-password" style="display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border:1px solid #d8d0cb;border-radius:12px">
           </label>

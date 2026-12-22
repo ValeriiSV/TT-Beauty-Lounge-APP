@@ -3,7 +3,7 @@ let clientSession=(()=>{try{return JSON.parse(localStorage.getItem(CLIENT_SESSIO
 window.ttClientToken=clientSession?.access_token||null;window.ttClientUser=clientSession?.user||null;
 document.querySelector('.welcome-actions').insertAdjacentHTML('beforeend','<button id="openAccount" class="ghost" data-i18n="myAccount">Contul meu</button>');
 document.querySelector('main').insertAdjacentHTML('beforeend',`<section id="account" hidden><header><button id="accountBack" type="button" class="back ghost" aria-label="Înapoi la pagina principală">‹</button><div><small>TT BEAUTY LOUNGE</small><h1 data-i18n="myAccount">Contul meu</h1></div><div class="language-switch compact-language"><button type="button" data-lang="ro">RO</button><button type="button" data-lang="ru">RU</button></div></header><div id="clientAuth" class="tt-client-glass" aria-labelledby="ttClientAuthTitle">
-  <div class="tt-client-glass-brand"><img src="tt-beauty-logo.webp?v=4" width="54" height="54" alt=""><span>TT BEAUTY LOUNGE</span></div>
+  <div class="tt-client-glass-brand"><div class="tt-portal-medallion" aria-hidden="true"><div class="tt-portal-film"><img src="tt-beauty-logo.webp?v=4" width="54" height="54" alt=""></div></div><span>TT BEAUTY LOUNGE</span></div>
   <h2 id="ttClientAuthTitle" data-i18n="accountWelcome">Bine ai venit</h2>
   <p class="tt-client-glass-lead" data-i18n="accountWelcomeLead">Profilul și programările tale, într-un singur loc.</p>
   <div class="auth-tabs" role="group" aria-labelledby="ttClientAuthTitle"><button type="button" data-auth="login" class="active" aria-pressed="true" data-i18n="accountLogin">Intră</button><button type="button" data-auth="signup" aria-pressed="false" data-i18n="createAccount">Creează cont</button></div>
