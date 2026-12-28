@@ -7,7 +7,7 @@
   };
   const locale=()=>window.ttI18n?.language==='ru'?'ru':'ro';
   const t=k=>words[locale()][k]||words.ro[k]||k;
-  function esc(value){const el=document.createElement('span');el.textContent=String(value??'');return el.innerHTML}
+  function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])}
   function dayParts(now=new Date()){return Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]))}
   function today(now=new Date()){const p=dayParts(now);return p.year+'-'+p.month+'-'+p.day}
   const time=a=>String(a?.preferred_time||'').slice(0,5);

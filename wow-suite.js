@@ -1,6 +1,6 @@
 (()=>{
 const API='https://azfacbrdujwadnsoasnz.supabase.co',KEY='sb_publishable_AwJd2SUhBwiL3OMaGGhkQw_j2kycR6X';
-const $=s=>document.querySelector(s),esc=v=>{const d=document.createElement('div');d.textContent=v??'';return d.innerHTML};
+const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const adminToken=()=>sessionStorage.getItem('tt_app_token'),clientToken=()=>window.ttClientToken||null;
 const H=t=>({apikey:KEY,Authorization:`Bearer ${t}`,'Content-Type':'application/json'});
 async function api(path,{token=adminToken()||clientToken(),method='GET',body,prefer}={}){const r=await fetch(`${API}/rest/v1/${path}`,{method,headers:{...H(token),...(prefer?{Prefer:prefer}:{})},body:body?JSON.stringify(body):undefined});if(!r.ok)throw Error((await r.text())||'Eroare');if(r.status===204)return null;const txt=await r.text();return txt?JSON.parse(txt):null}

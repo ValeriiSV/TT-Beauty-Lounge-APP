@@ -1,0 +1,9 @@
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://azfacbrdujwadnsoasnz.supabase.co https://ttbeautylounge.pages.dev; media-src 'self' blob: https://ttbeautylounge.pages.dev; connect-src 'self' https://azfacbrdujwadnsoasnz.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; frame-ancestors 'none'; frame-src 'none'; base-uri 'none'; form-action 'self' https://azfacbrdujwadnsoasnz.supabase.co; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()
+/sw.js
+  Cache-Control: no-cache
