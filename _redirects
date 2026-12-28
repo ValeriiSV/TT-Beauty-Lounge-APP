@@ -1,3 +1,14 @@
+/admin-manual-booking-update.sql /not-found 302
+/capacitor.config.json /not-found 302
+/client-accounts-setup.sql /not-found 302
+/crm-v1.1-storage-update.sql /not-found 302
+/supabase/config.toml /not-found 302
+/supabase/functions/admin-review-push/index.ts /not-found 302
+/supabase/functions/telegram-webhook/index.ts /not-found 302
+/supabase/migrations/20261019142403_telegram_client_booking.sql /not-found 302
+/supabase/migrations/20261019142606_telegram_admin_rpc_security.sql /not-found 302
+/supabase/migrations/20261208104531_admin_review_push_devices.sql /not-found 302
+/supabase/migrations/20261208104532_telegram_review_push_trigger.sql /not-found 302
 /supabase/* /not-found 302
 /scripts/* /not-found 302
 /tests/* /not-found 302
