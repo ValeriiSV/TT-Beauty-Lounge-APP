@@ -55,6 +55,13 @@ async function deliver(d:Device,keys:Vapid,test:boolean) {
     return false;
   }
 }
+async function studioMfaAllowed(base:string, key:string, authorization:string):Promise<boolean> {
+  try {
+    const response=await fetch(base+"/rest/v1/rpc/tt_admin_mfa_allowed",{method:"POST",headers:{apikey:key,Authorization:authorization,"Content-Type":"application/json"},body:"{}",signal:AbortSignal.timeout(6000)});
+    return response.ok && (await response.json())===true;
+  } catch {return false;}
+}
+
 Deno.serve(async (req:Request)=>{
   if (req.method==="OPTIONS") return new Response(null,{status:204,headers:cors});
   if (req.method!=="POST") return json({error:"method"},405);
@@ -73,6 +80,7 @@ Deno.serve(async (req:Request)=>{
       if (!user.ok) return json({error:"auth"},401);
       const identity=await user.json();
       if (identity.email?.toLowerCase()!=="valerkasvetlicenco@icloud.com" || !uuid.test(identity.id)) return json({error:"auth"},403);
+      if (!identity.email_confirmed_at || !await studioMfaAllowed(api,publishable,auth)) return json({error:"mfa_required"},403);
       data=await rpc({p_action:"test",p_user:identity.id,p_endpoint:body.endpoint});
     } else if (body?.action==="dispatch" && typeof body.capability==="string" && uuid.test(body.capability)) {
       data=await rpc({p_action:"dispatch",p_capability:body.capability});

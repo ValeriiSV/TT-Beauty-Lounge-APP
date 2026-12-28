@@ -9,6 +9,8 @@ const publicFiles=[
   "admin-noir.js",
   "admin-push.js",
   "app.js",
+  "admin-mfa.js",
+  "admin-mfa.css",
   "assets/fonts/Cormorant-OFL.txt",
   "assets/fonts/cormorant-noir.woff",
   "auth-cinematic.css",
@@ -50,3 +52,4 @@ for(const file of publicFiles){
   const dest=resolve(out,file);await mkdir(dirname(dest),{recursive:true});await copyFile(file,dest);
 }
 console.log('Public assets copied:',publicFiles.length);
+

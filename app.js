@@ -336,15 +336,25 @@ function handleAdminLoadError(e){
 }
 async function showAdmin(){
   const candidate=token;
+  let verifiedUser=null;
   if(!candidate){showOnly('login');return}
   try {
     const r=await fetch(API+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+candidate}});
     const u=r.ok?await r.json():null;
     if(token!==candidate)return;
-    if(!u||String(u.email||'').toLowerCase()!==ADMIN||!u.id||u.is_anonymous===true){
+    if(!u||String(u.email||'').toLowerCase()!==ADMIN||!u.id||!u.email_confirmed_at||u.is_anonymous===true){
       sessionStorage.removeItem('tt_app_token');token=null;showOnly('login');$('loginMsg').textContent='Accesul administratorului trebuie validat.';return;
     }
+    verifiedUser=u;
   }catch{if(token===candidate){showOnly('login');$('loginMsg').textContent='Nu am putut verifica accesul. Încearcă din nou.'}return}
+  if(token!==candidate)return;
+  try {
+    if(!window.TTAdminMfa)throw Error('mfa unavailable');
+    const upgraded=await window.TTAdminMfa.ensure({api:API,key:KEY,token:candidate,user:verifiedUser});
+    if(token!==candidate)return;
+    if(!upgraded){sessionStorage.removeItem('tt_app_token');token=null;showOnly('login');return}
+    token=upgraded;sessionStorage.setItem('tt_app_token',token);
+  }catch{sessionStorage.removeItem('tt_app_token');token=null;showOnly('login');$('loginMsg').textContent='Verificarea suplimentară nu este disponibilă. Reîncarcă aplicația.';return}
   ensureTimeOffNav();showOnly('adminApp');ttBookingDate.set($('date'),localDate());adminSnapshotReady=false;adminSnapshotAt=null;items=[];reviews=[];view=wantsReviews()?'reviews':'overview';$('content').innerHTML=window.TTAdminNoir.loading();document.querySelectorAll('.admin-nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===view));$('date').closest('.toolbar').style.display='none';load().catch(handleAdminLoadError);clearInterval(adminRefreshTimer);adminRefreshTimer=setInterval(()=>{const editing=document.activeElement?.matches?.('[data-price-for],#manualPrice,#manualName,#manualPhone,#manualService,#manualHairLength,#manualDate');if(view!=='manual'&&view!=='hub'&&view!=='timeoff'&&!editing&&!adminBusy&&!document.hidden)load(true).catch(()=>{})},30000)}
 async function exportSelectedDayPdf(){const date=$('date').value,rows=items.filter(x=>x.preferred_date===date&&x.status!=='rejected').sort((a,b)=>String(a.preferred_time).localeCompare(String(b.preferred_time))),button=$('downloadPdf');if(!rows.length){$('status').textContent='Nu există programări pentru ziua selectată.';return}if(!window.TTPdf){$('status').textContent='Modulul PDF nu este disponibil. Reîncarcă aplicația.';return}adminBusy=true;button.disabled=true;button.textContent='Se pregătește PDF-ul…';$('status').textContent='Se încarcă fotografiile și se creează PDF-ul…';try{await window.TTPdf.downloadDailyAppointments(date,rows);$('status').textContent='PDF-ul a fost pregătit.'}catch(error){if(error?.name==='AbortError')$('status').textContent='Salvarea PDF-ului a fost anulată.';else $('status').textContent=error?.message||'PDF-ul nu a putut fi creat.'}finally{adminBusy=false;button.disabled=false;button.textContent='Descarcă PDF cu fotografii'}}
 $('loginForm').onsubmit=async e=>{e.preventDefault();const email=$('email').value.trim().toLowerCase();if(email!==ADMIN){$('loginMsg').textContent='Acest email nu are acces.';return}const r=await fetch(`${API}/auth/v1/token?grant_type=password`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password:$('password').value})}),d=await r.json();if(!r.ok){$('loginMsg').textContent='Email sau parolă incorectă.';return}token=d.access_token;sessionStorage.setItem('tt_app_token',token);showAdmin()};document.querySelector('.admin-nav').onclick=async e=>{const b=e.target.closest('[data-view]');if(!b)return;view=b.dataset.view;document.querySelectorAll('.admin-nav button').forEach(x=>x.classList.toggle('active',x===b));$('date').closest('.toolbar').style.display=view==='calendar'?'grid':'none';if(view==='clients'){crmSelected=null;crmTab='history';try{await loadCrmClients()}catch(error){$('status').textContent=error.message}}if(view==='timeoff'){try{await loadTimeOffBlocks()}catch(error){$('status').textContent=error.message}}render()};$('date').onchange=render;$('downloadPdf').onclick=exportSelectedDayPdf;$('prev').onclick=()=>{const d=new Date(($('date').value||localDate())+'T12:00:00');d.setDate(d.getDate()-1);ttBookingDate.set($('date'),localDate(d));render()};$('next').onclick=()=>{const d=new Date(($('date').value||localDate())+'T12:00:00');d.setDate(d.getDate()+1);ttBookingDate.set($('date'),localDate(d));render()};$('content').onclick=e=>{
@@ -426,3 +436,4 @@ if('serviceWorker'in navigator){
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 }
 if(wantsReviews())openReviewNotification();
+
