@@ -1,2 +1,11 @@
+/supabase/* /not-found 302
+/scripts/* /not-found 302
+/tests/* /not-found 302
+/.env /not-found 302
+/.git/* /not-found 302
+/client-accounts-setup.sql /not-found 302
+/admin-manual-booking-update.sql /not-found 302
+/crm-v1.1-storage-update.sql /not-found 302
+/capacitor.config.json /not-found 302
 /admin / 302
 /admin/ / 302
